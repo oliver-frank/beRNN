@@ -1414,6 +1414,8 @@ if top5errors:
         pdf_filename = f"heatmap_task_{safe_task_name}_v2.pdf"
         pdf_path = os.path.join(output_folder, pdf_filename)
 
+        plt.show()
+
         plt.savefig(pdf_path, format='pdf', bbox_inches='tight', dpi=300)
         print(f"Gespeichert: {pdf_path}")
         plt.close(fig)

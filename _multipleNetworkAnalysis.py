@@ -44,22 +44,23 @@ RNNs have to be preprocessed with:
 # head - Variables and functions #######################################################################################
 ########################################################################################################################
 setup = {
-    'comparison': ['correlation', 'rsa', None][2],
-    'modalityWithin_comparison': ['brain', 'beRNN', 'standard'][2], # standard is beRNN brain comparison - 'brain': brain/brain - 'beRNN': beRNN/beRNN
-    'numberOfModels': [5, 3], # second value represents beRNN_04 - only defined for beRNNs - should be 3 if compared to brain in 'standard' - [5, 3] or [20, 20]
-    # 'numberOfModels': [20, 20], # second value represents beRNN_04 - only defined for beRNNs - should be 3 if compared to brain in 'standard' - [5, 3] or [20, 20]
+    'comparison': ['correlation', 'rsa', None][1],
+    'modalityWithin_comparison': ['brain', 'beRNN', 'standard'][1], # standard is beRNN brain comparison - 'brain': brain/brain - 'beRNN': beRNN/beRNN
+    # 'numberOfModels': [5, 3], # second value represents beRNN_04 - only defined for beRNNs - should be 3 if compared to brain in 'standard' - [5, 3] or [20, 20]
+    'numberOfModels': [20, 20], # second value represents beRNN_04 - only defined for beRNNs - should be 3 if compared to brain in 'standard' - [5, 3] or [20, 20]
     'threshold': 0.1,
-    'participants_beRNN': ['beRNN_03', 'beRNN_04', 'beRNN_01', 'beRNN_02', 'beRNN_05'], # order for paper - with 'beRNN_06' for ALL comparison
-    # 'participants_beRNN': ['beRNN_03', 'beRNN_08'], # baseline comparison w. shared (00) and random (06)
-    # 'participants_beRNN': ['beRNN_03', 'beRNN_00', 'beRNN_06', 'beRNN_07', 'beRNN_08'], # baseline comparison w. shared (00) and random (06)
-    'paper_nomenclatur': ['HC1', 'HC2', 'MDD', 'ASD', 'SCZ'], # nomenclatur for paper plots - only applied for RDA
-    # 'paper_nomenclatur': ['HC1', 'NRE'], # nomenclatur for paper plots - only applied for RDA
+    # 'participants_beRNN': ['beRNN_03', 'beRNN_04', 'beRNN_01', 'beRNN_02', 'beRNN_05'], # order for paper - with 'beRNN_06' for ALL comparison
+    'participants_beRNN': ['beRNN_03', 'beRNN_06'], # single baseline comparison w. pooled (00), random (06), linear (07), non-rec (08)
+    # 'participants_beRNN': ['beRNN_03', 'beRNN_00', 'beRNN_06', 'beRNN_07', 'beRNN_08'], # multiple baseline comparison w. pooled (00), random (06), linear (07), non-rec (08)
+    # 'paper_nomenclatur': ['HC1', 'HC2', 'MDD', 'ASD', 'SCZ'], # nomenclatur for paper plots - only applied for RDA
+    'paper_nomenclatur': ['HC1', 'RND'], # nomenclatur for paper plots - only applied for RDA
     # 'paper_nomenclatur': ['HC1', 'POL', 'RND', 'LIN', 'NRE'], # nomenclatur for paper plots - only applied for RDA
     # 'paper_nomenclatur': ['HC1', 'HC2', 'MDD', 'ASD', 'SCZ', 'ALL'], # nomenclatur for paper plots - only applied for RDA
     'participants': ['sub-6IECX', 'sub-DKHPB', 'sub-KPB84', 'sub-YL4AS', 'sub-96WID'], # nomenclatur for paper plots - only applied for RDA
     'participants_snip': ['sub-SNIP6IECX', 'sub-SNIPDKHPB', 'sub-SNIPKPB84', 'sub-SNIPYL4AS', 'sub-SNIP96WID'], # nomenclatur for paper plots - only applied for RDA
-    'folder_beRNN': fr'C:\Users\oliver.frank\Desktop\PyProjects\beRNNmodels\compare_4task_beRNN_01_highDim_128_hp8', # beRNN_01 is default - add __baseline as folder for proof of concept
-    'robust_compare': False, # false if 1,3,6,9,12 brain comparison
+    # 'folder_beRNN': fr'C:\Users\oliver.frank\Desktop\PyProjects\beRNNmodels\compare_4task_beRNN_01_highDim_128_hp8', # beRNN_01 is default
+    'folder_beRNN': fr'C:\Users\oliver.frank\Desktop\PyProjects\beRNNmodels\__baseline\robust_multi_beRNN_01_highDim_correctOnly_256_hp_8', # add __baseline as folder for proof of concept (beRNN_01 is default)
+    'robust_compare': True, # false if 1,3,6,9,12 brain comparison
     'folder_brain': r'W:\group_csp\analyses\oliver.frank\_brainModels',
     'subNetwork_string': 'Vis_contrast',
     'folder_topologicalMarker_pValue_lists': r'C:\Users\oliver.frank\Desktop\PyProjects\beRNNmodels\__topologicalMarker_pValue_lists',
@@ -75,7 +76,7 @@ setup = {
     "visualize_dti": False,
     "correlationOf_correlationMatrices_fMRI": False, # outsourced to fingerprints.py
     "correlationOf_correlationMatrices_beRNN": False, # outsourced to fingerprints.py
-    "plotTopMarkerOverDensities": True,
+    "plotTopMarkerOverDensities": False,
     "session": '03'
 }
 
@@ -660,9 +661,10 @@ if setup['comparison'] == 'correlation':
 ########################################################################################################################
 # head - RSA ###########################################################################################################
 ########################################################################################################################
-# Overall Interpretation of RDA: Differences in RDA results suggest that the two network types encode information differently;
+# Overall Interpretation of RSA: High differences in RSA results suggest that the two network types encode information differently;
 # the patterns of neural activity discriminate between stimuli in distinct ways, even if the underlying structural topology
-# (measured by the markers above) might seem similar. RDA speaks to the functional computation being performed
+# (measured by the markers above) might seem similar. RSA speaks to the task specific functional computation being performed
+# on average, captures less dynamics then topological markers
 
 elif setup['comparison'] == 'rsa':
     # info: brain ######################################################################################################
@@ -734,7 +736,7 @@ elif setup['comparison'] == 'rsa':
         for modelNumber in range(0, numberOfModels):
             # info. 1,3,6,9,12 compare
             if setup['robust_compare'] == False:
-                model = 'iter1_LeakyRNN_diag_128_relu' # attention. hard coded trash
+                model = 'iter1_LeakyRNN_diag_256_relu' # attention. hard coded trash
                 modelList = os.listdir(os.path.join(model_folder, model))
                 if participant != 'beRNN_04':
                     modelList[1], modelList[2], modelList[3], modelList[4] = modelList[2], modelList[3], modelList[4], modelList[1]
@@ -815,16 +817,16 @@ elif setup['comparison'] == 'rsa':
 
     # Create dict for each comparison's mean value
     within_mean = np.array([np.mean(within_rsa[s]) for s in subjects_beRNN])  # shape (5,)
-    between_mean = np.array([np.mean(between_rsa[s]) for s in subjects_beRNN])  # shape (5,)
+    between_mean = np.array([np.mean(between_rsa[s]) for s in subjects_beRNN])  # shape (5,) - one difference for each subject (one within vs all between)
 
     z_within = np.arctanh(within_mean)  # Fisher z
     z_between = np.arctanh(between_mean)
 
     # Does the mean difference between each subject deviate significantly from 0
-    t, p = ttest_rel(z_within, z_between)  # H₀: means equal
+    t, p = ttest_rel(z_within, z_between)  # H₀: means of paired differences is 0
     print(f'Within  mean ρ = {within_mean.mean():.3f}')
     print(f'Between mean ρ = {between_mean.mean():.3f}')
-    print(f'Paired t(4) = {t:.2f}, p = {p:.4f}')
+    print(f'Paired t(4) = {t:.2f}, p = {p:.4f}') # df = n - 1
 
     # Create ordered list of vectors and labels
     all_vecs_beRNN = []

@@ -5,7 +5,6 @@ import six
 import numpy as np
 
 import _tools
-from _training import get_default_hp
 from _tools import rules_dict
 
 '''
@@ -1362,6 +1361,7 @@ def generate_trials(rule, hp, mode, noise_on=True, **kwargs):
 
 if __name__ == '__main__':
 
+    from _training import get_default_hp
     # head. Create and save trials - only load them for benchmark training - control sample size
     numberOfBatches = 50
 
