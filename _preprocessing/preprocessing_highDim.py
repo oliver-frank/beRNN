@@ -78,6 +78,7 @@ def preprocess_DM(opened_xlsxFile, questionnare_files, list_allSessions, sequenc
     opened_xlsxFile.loc[:, 'WM'] = 0
     opened_xlsxFile.loc[:, 'WM Anti'] = 0
     opened_xlsxFile.loc[:, 'WM Ctx1'] = 0
+    opened_xlsxFile.loc[:, 'WM Ctx2'] = 0
 
     # Find questionare associated to current .xlsx file
     taskString, final_questionaire = find_questionaire(opened_xlsxFile['Tree Node Key'][0].split('-')[1], list_allSessions, questionnare_files)
@@ -103,7 +104,7 @@ def preprocess_DM(opened_xlsxFile, questionnare_files, list_allSessions, sequenc
          'Spreadsheet: Field 23', 'Spreadsheet: Field 24', 'Spreadsheet: Field 25', 'Spreadsheet: Field 26',
          'Spreadsheet: Field 27', 'Spreadsheet: Field 28', 'Spreadsheet: Field 29', 'Spreadsheet: Field 30',
          'Spreadsheet: Field 31', 'Spreadsheet: Field 32', 'DM', 'DM Anti', 'EF', 'EF Anti', 'RP', 'RP Anti',
-         'RP Ctx1', 'RP Ctx2', 'WM', 'WM Anti', 'WM Ctx1', 'WM Ctx1', 'UTC Date and Time']]
+         'RP Ctx1', 'RP Ctx2', 'WM', 'WM Anti', 'WM Ctx1', 'WM Ctx2', 'UTC Date and Time']]
 
     # Count sequences, save particpant response and ground truth for later error _analysis
     incrementList = []
@@ -436,6 +437,7 @@ def preprocess_EF(opened_xlsxFile, questionnare_files, list_allSessions, sequenc
     opened_xlsxFile.loc[:, 'WM'] = 0
     opened_xlsxFile.loc[:, 'WM Anti'] = 0
     opened_xlsxFile.loc[:, 'WM Ctx1'] = 0
+    opened_xlsxFile.loc[:, 'WM Ctx2'] = 0
 
     # Find questionare associated to current .xlsx file
     taskString, final_questionaire = find_questionaire(opened_xlsxFile['Tree Node Key'][0].split('-')[1],list_allSessions, questionnare_files)
@@ -461,7 +463,7 @@ def preprocess_EF(opened_xlsxFile, questionnare_files, list_allSessions, sequenc
                        'Spreadsheet: Field 23', 'Spreadsheet: Field 24', 'Spreadsheet: Field 25', 'Spreadsheet: Field 26',
                        'Spreadsheet: Field 27', 'Spreadsheet: Field 28', 'Spreadsheet: Field 29', 'Spreadsheet: Field 30',
                        'Spreadsheet: Field 31', 'Spreadsheet: Field 32', 'DM', 'DM Anti', 'EF', 'EF Anti', 'RP', 'RP Anti',
-                       'RP Ctx1', 'RP Ctx2', 'WM', 'WM Anti', 'WM Ctx1', 'WM Ctx1', 'UTC Date and Time']]
+                       'RP Ctx1', 'RP Ctx2', 'WM', 'WM Anti', 'WM Ctx1', 'WM Ctx2', 'UTC Date and Time']]
 
     # Count sequences, save particpant response and ground truth for later error _analysis
     incrementList = []
@@ -802,6 +804,7 @@ def preprocess_RP(opened_xlsxFile, questionnare_files, list_allSessions, sequenc
     opened_xlsxFile.loc[:, 'WM'] = 0
     opened_xlsxFile.loc[:, 'WM Anti'] = 0
     opened_xlsxFile.loc[:, 'WM Ctx1'] = 0
+    opened_xlsxFile.loc[:, 'WM Ctx2'] = 0
 
     # Find questionare associated to current .xlsx file
     taskString, final_questionaire = find_questionaire(opened_xlsxFile['Tree Node Key'][0].split('-')[1],list_allSessions, questionnare_files)
@@ -823,7 +826,7 @@ def preprocess_RP(opened_xlsxFile, questionnare_files, list_allSessions, sequenc
                            'Spreadsheet: Field 20', 'Spreadsheet: Field 21', 'Spreadsheet: Field 22', 'Spreadsheet: Field 23',\
                            'Spreadsheet: Field 24', 'Spreadsheet: Field 25', 'Spreadsheet: Field 26', 'Spreadsheet: Field 27', 'Spreadsheet: Field 28',\
                            'Spreadsheet: Field 29', 'Spreadsheet: Field 30', 'Spreadsheet: Field 31', 'Spreadsheet: Field 32', 'DM',\
-                           'DM Anti', 'EF', 'EF Anti', 'RP', 'RP Anti', 'RP Ctx1', 'RP Ctx2', 'WM', 'WM Anti', 'WM Ctx1', 'WM Ctx1', 'Spreadsheet: display', 'UTC Date and Time', 'Response']]
+                           'DM Anti', 'EF', 'EF Anti', 'RP', 'RP Anti', 'RP Ctx1', 'RP Ctx2', 'WM', 'WM Anti', 'WM Ctx1', 'WM Ctx2', 'Spreadsheet: display', 'UTC Date and Time', 'Response']]
 
     # Count sequences, save particpant response and ground truth for later error _analysis
     incrementList = []
@@ -1078,7 +1081,7 @@ def preprocess_RP(opened_xlsxFile, questionnare_files, list_allSessions, sequenc
 
                 if Output[i][j][0] != 'screen' and Output[i][j][0] != 'noResponse' and Output[i][j][0] != 'NoResponse' and Output[i][j][0] != 'Fixation Cross'\
                         and safe_isnan(Output[i][j][0]) == False:
-                    Output[i][j][outputDict[Output[i][j][0]]] = np.float32(0.85)
+                    Output[i][j][outputDict[Output[i][j][0]]+1] = np.float32(0.85)
                 else:
                     for k in range(2, 34):
                         Output[i][j][k] = np.float32(0.05)
@@ -1159,6 +1162,7 @@ def preprocess_WM(opened_xlsxFile, questionnare_files, list_allSessions, sequenc
     opened_xlsxFile.loc[:, 'WM'] = 0
     opened_xlsxFile.loc[:, 'WM Anti'] = 0
     opened_xlsxFile.loc[:, 'WM Ctx1'] = 0
+    opened_xlsxFile.loc[:, 'WM Ctx2'] = 0
 
     # Find questionare associated to current .xlsx file
     taskString, final_questionaire = find_questionaire(opened_xlsxFile['Tree Node Key'][0].split('-')[1],list_allSessions, questionnare_files)
@@ -1180,7 +1184,7 @@ def preprocess_WM(opened_xlsxFile, questionnare_files, list_allSessions, sequenc
                        'Spreadsheet: Field 20', 'Spreadsheet: Field 21', 'Spreadsheet: Field 22', 'Spreadsheet: Field 23',\
                        'Spreadsheet: Field 24', 'Spreadsheet: Field 25', 'Spreadsheet: Field 26', 'Spreadsheet: Field 27', 'Spreadsheet: Field 28',\
                        'Spreadsheet: Field 29', 'Spreadsheet: Field 30', 'Spreadsheet: Field 31', 'Spreadsheet: Field 32', 'DM',\
-                       'DM Anti', 'EF', 'EF Anti', 'RP', 'RP Anti', 'RP Ctx1', 'RP Ctx2', 'WM', 'WM Anti', 'WM Ctx1', 'WM Ctx1', 'Spreadsheet: display', 'UTC Date and Time', 'Response']]
+                       'DM Anti', 'EF', 'EF Anti', 'RP', 'RP Anti', 'RP Ctx1', 'RP Ctx2', 'WM', 'WM Anti', 'WM Ctx1', 'WM Ctx2', 'Spreadsheet: display', 'UTC Date and Time', 'Response']]
 
     # Count sequences, save particpant response and ground truth for later error _analysis
     incrementList = []
@@ -1444,7 +1448,7 @@ def preprocess_WM(opened_xlsxFile, questionnare_files, list_allSessions, sequenc
         outputDict_WM_Ctx = {'object-1591': 8, 'object-1593': 8, 'object-1595': 8, 'object-1597': 8, 'object-2365': 8, 'object-2313': 8, 'object-2391': 8, 'object-2339': 8,
                              'object-1592': 24, 'object-1594': 24, 'object-1596': 24, 'object-1598': 24, 'object-2366': 24, 'object-2314': 24, 'object-2392': 24, 'object-2340': 24}
 
-        noResponse = 0
+        # noResponse = 0 # fix. noResponse logic redundant and creates wrong output and y_loc if noResponse = 1
         for i in range(numFixStepsAverage, totalStepsAverage):
             for j in range(0, Output.shape[1]):
                 if isinstance(Output[i][j][35], str):
@@ -1459,52 +1463,52 @@ def preprocess_WM(opened_xlsxFile, questionnare_files, list_allSessions, sequenc
 
                     if Output[i][j][0] != 'screen' and Output[i][j][0] != 'noResponse' and Output[i][j][0] != 'NoResponse' and Output[i][j][0] != 'Fixation Cross'\
                             and Output[i][j][1] != 'Fixation Cross' and Output[i][j][1] != 'Response' and safe_isnan(Output[i][j][0]) == False:
-                        Output[i][j][outputDict[Output[i][j][chosenColumn]]] = np.float32(0.85)
-                        noResponse = 0
+                        Output[i][j][outputDict[Output[i][j][chosenColumn]]+2] = np.float32(0.85)
+                        # noResponse = 0
                     else:
                         for k in range(3, 35):
                             Output[i][j][k] = np.float32(0.05)
-                        noResponse = 1
+                        # noResponse = 1
                 else:
                     for k in range(3, 35):
                         Output[i][j][k] = np.float32(0.05)
-                    noResponse = 1
+                    # noResponse = 1
         # Drop unnecessary columns
         Output = np.delete(Output, [0,1,35], axis=2)
         # Pre-allocate y-loc matrix; needed for later validation
         y_loc = np.zeros((Output.shape[0], Output.shape[1]))
 
         # Add output gradient activation
-        if noResponse == 0:
-            for i in range(0, Output.shape[0]):
-                for j in range(0, Output.shape[1]):
-                    currentTimeStepOutput = Output[i][j][1:33]
-                    # Allocate first unit ring
-                    unitRingOutput = np.zeros(32, dtype='float32')
-                    # Get non-zero values of time steps
-                    nonZerosOutput = np.nonzero(currentTimeStepOutput)[0]
-                    # Float first fixations rows with -1
-                    for k in range(0, numFixStepsAverage):
-                        y_loc[k][j] = np.float(0.05) # info: yang et al.: -1
+        # if noResponse == 0:
+        for i in range(0, Output.shape[0]):
+            for j in range(0, Output.shape[1]):
+                currentTimeStepOutput = Output[i][j][1:33]
+                # Allocate first unit ring
+                unitRingOutput = np.zeros(32, dtype='float32')
+                # Get non-zero values of time steps
+                nonZerosOutput = np.nonzero(currentTimeStepOutput)[0]
+                # Float first fixations rows with -1
+                for k in range(0, numFixStepsAverage):
+                    y_loc[k][j] = np.float32(0.05) # info: yang et al.: -1
 
-                    if len(nonZerosOutput) == 1:
-                        # Get activity and model gradient activation around it
-                        currentOutputLoc = pref[nonZerosOutput[0]]
-                        currentActivation_Output = add_x_loc(currentOutputLoc, pref) + 0.05  # adding noise
-                        unitRingOutput = np.around(unitRingOutput + currentActivation_Output, decimals=2)
-                        # Store
-                        currentFinalRow = np.concatenate((Output[i][j][0:1], unitRingOutput))
-                        Output[i][j][0:33] = currentFinalRow
-                        # Complete y_loc matrix
-                        for k in range(numFixStepsAverage, totalStepsAverage):
-                            y_loc[k][j] = pref[nonZerosOutput[0]]
-                    else:
-                        for k in range(numFixStepsAverage, totalStepsAverage):
-                                y_loc[k][j] = np.float(0.05) # info: yang et al.: -1
-        else:
-            for k in range(numFixStepsAverage, totalStepsAverage):
-                for j in range(0, Output.shape[1]):
-                    y_loc[k][j] = np.float(0.05) # info: yang et al.: -1
+                if len(nonZerosOutput) == 1:
+                    # Get activity and model gradient activation around it
+                    currentOutputLoc = pref[nonZerosOutput[0]]
+                    currentActivation_Output = add_x_loc(currentOutputLoc, pref) + 0.05  # adding noise
+                    unitRingOutput = np.around(unitRingOutput + currentActivation_Output, decimals=2)
+                    # Store
+                    currentFinalRow = np.concatenate((Output[i][j][0:1], unitRingOutput))
+                    Output[i][j][0:33] = currentFinalRow
+                    # Complete y_loc matrix
+                    for k in range(numFixStepsAverage, totalStepsAverage):
+                        y_loc[k][j] = pref[nonZerosOutput[0]]
+                else:
+                    for k in range(numFixStepsAverage, totalStepsAverage):
+                            y_loc[k][j] = np.float32(0.05) # info: yang et al.: -1
+        # else:
+        #     for k in range(numFixStepsAverage, totalStepsAverage):
+        #         for j in range(0, Output.shape[1]):
+        #             y_loc[k][j] = np.float32(0.05) # info: yang et al.: -1
 
         # Change dtype of every element in matrix to float32 for later validation functions
         for i in range(0, Output.shape[0]):
@@ -1547,14 +1551,15 @@ def check_permissions(file_path):
 dataFolder = "Data"
 subfolders = ['DM', 'DM_Anti', 'EF', 'EF_Anti', 'RP', 'RP_Anti', 'RP_Ctx1', 'RP_Ctx2', 'WM', 'WM_Anti', 'WM_Ctx1', 'WM_Ctx2']
 preprocessing_folder = 'data_highDim'
-participants = ['BeRNN_04']
+participants = ['beRNN_05']
 # participants = ['beRNN_01', 'beRNN_02', 'beRNN_03', 'BeRNN_04', 'beRNN_05']
 months = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'] # info: debugging '13'
+# months = ['1', '2', '3', '4', '5', '6', '7'] # info: beRNN_04
 
 for participant in participants:
     # attention: change to right path
-    path = 'C:\\Users\\oliver.frank\\Desktop\\PyProjects' # local
-    # path = 'W:\\group_csp\\analyses\\oliver.frank' # Fl storage
+    # path = 'C:\\Users\\oliver.frank\\Desktop\\PyProjects' # local
+    path = 'W:\\group_csp\\analyses\\oliver.frank' # Fl storage
     # path = '/data' # hitkip cluster
     # path = '/pandora/home/oliver.frank/01_Projects/RNN/multitask_BeRNN-main' # pandora server
 

@@ -44,25 +44,26 @@ RNNs have to be preprocessed with:
 # head - Variables and functions #######################################################################################
 ########################################################################################################################
 setup = {
-    'comparison': ['correlation', 'rsa', None][1],
+    'comparison': ['correlation', 'rsa', None][2],
     'modalityWithin_comparison': ['brain', 'beRNN', 'standard'][1], # standard is beRNN brain comparison - 'brain': brain/brain - 'beRNN': beRNN/beRNN
-    # 'numberOfModels': [5, 3], # second value represents beRNN_04 - only defined for beRNNs - should be 3 if compared to brain in 'standard' - [5, 3] or [20, 20]
-    'numberOfModels': [20, 20], # second value represents beRNN_04 - only defined for beRNNs - should be 3 if compared to brain in 'standard' - [5, 3] or [20, 20]
+    'numberOfModels': [5, 3], # second value represents beRNN_04 - only defined for beRNNs - should be 3 if compared to brain in 'standard' - [5, 3] or [20, 20]
+    # 'numberOfModels': [20, 20], # second value represents beRNN_04 - only defined for beRNNs - should be 3 if compared to brain in 'standard' - [5, 3] or [20, 20]
     'threshold': 0.1,
-    # 'participants_beRNN': ['beRNN_03', 'beRNN_04', 'beRNN_01', 'beRNN_02', 'beRNN_05'], # order for paper - with 'beRNN_06' for ALL comparison
-    'participants_beRNN': ['beRNN_03', 'beRNN_06'], # single baseline comparison w. pooled (00), random (06), linear (07), non-rec (08)
+    'participants_beRNN': ['beRNN_03', 'beRNN_04', 'beRNN_01', 'beRNN_02', 'beRNN_05'], # order for paper - with 'beRNN_06' for ALL comparison
+    # 'participants_beRNN': ['beRNN_03', 'beRNN_08'], # single baseline comparison w. pooled (00), random (06), linear (07), non-rec (08)
     # 'participants_beRNN': ['beRNN_03', 'beRNN_00', 'beRNN_06', 'beRNN_07', 'beRNN_08'], # multiple baseline comparison w. pooled (00), random (06), linear (07), non-rec (08)
-    # 'paper_nomenclatur': ['HC1', 'HC2', 'MDD', 'ASD', 'SCZ'], # nomenclatur for paper plots - only applied for RDA
-    'paper_nomenclatur': ['HC1', 'RND'], # nomenclatur for paper plots - only applied for RDA
+    'paper_nomenclatur': ['HC1', 'HC2', 'MDD', 'ASD', 'SCZ'], # nomenclatur for paper plots - only applied for RDA
+    # 'paper_nomenclatur': ['HC1', 'NRE'], # nomenclatur for paper plots - only applied for RDA
     # 'paper_nomenclatur': ['HC1', 'POL', 'RND', 'LIN', 'NRE'], # nomenclatur for paper plots - only applied for RDA
     # 'paper_nomenclatur': ['HC1', 'HC2', 'MDD', 'ASD', 'SCZ', 'ALL'], # nomenclatur for paper plots - only applied for RDA
     'participants': ['sub-6IECX', 'sub-DKHPB', 'sub-KPB84', 'sub-YL4AS', 'sub-96WID'], # nomenclatur for paper plots - only applied for RDA
     'participants_snip': ['sub-SNIP6IECX', 'sub-SNIPDKHPB', 'sub-SNIPKPB84', 'sub-SNIPYL4AS', 'sub-SNIP96WID'], # nomenclatur for paper plots - only applied for RDA
-    # 'folder_beRNN': fr'C:\Users\oliver.frank\Desktop\PyProjects\beRNNmodels\compare_4task_beRNN_01_highDim_128_hp8', # beRNN_01 is default
-    'folder_beRNN': fr'C:\Users\oliver.frank\Desktop\PyProjects\beRNNmodels\__baseline\robust_multi_beRNN_01_highDim_correctOnly_256_hp_8', # add __baseline as folder for proof of concept (beRNN_01 is default)
-    'robust_compare': True, # false if 1,3,6,9,12 brain comparison
+    # 'participants_snip': ['sub-SNIP6IECX', 'sub-SNIPDKHPB'], # PoC RSA
+    'folder_beRNN': fr'C:\Users\oliver.frank\Desktop\PyProjects\beRNNmodels\compare_multi_beRNN_01_highDim_correctOnly_256_hp_8', # beRNN_01 is default
+    # 'folder_beRNN': fr'C:\Users\oliver.frank\Desktop\PyProjects\beRNNmodels\__baseline\robust_multi_beRNN_01_highDim_correctOnly_256_hp_8', # add __baseline as folder for proof of concept (beRNN_01 is default)
     'folder_brain': r'W:\group_csp\analyses\oliver.frank\_brainModels',
-    'subNetwork_string': 'Vis_contrast',
+    'robust_compare': False, # False if 1,3,6,9,12 brain comparison
+    'subNetwork_string': 'Cont_contrast',
     'folder_topologicalMarker_pValue_lists': r'C:\Users\oliver.frank\Desktop\PyProjects\beRNNmodels\__topologicalMarker_pValue_lists',
     # 'folder_brain_meanVecs': r'W:\group_csp\in_house_datasets\bernn\mri\derivatives\xcpd_0.11.1\sub-SNIP6IECX01\func',
     'dataType': None, # will be defined below
@@ -424,7 +425,7 @@ if setup['preprocess_fMRI2rdm_subnetwork'] == True:
 # fundamentally different architectural rules and structural biases (e.g., one might be more random and efficient globally,
 # while the other is more modular and efficient locally).
 
-# info. statistical comparison is done in LMM.R - only markers are prepared at this point
+# info. statistical comparison is done in _PERMUT_marker.R - only marker dicts are prepared at this point
 if setup['comparison'] == 'correlation':
 
     # info: brain ######################################################################################################
@@ -454,7 +455,7 @@ if setup['comparison'] == 'correlation':
             numberOfModels = 5
 
         for model in range(1, numberOfModels+1):
-            brain_directory = fr'{setup["folder_brain"]}\functional_matrices\{brain}_ses-0{model}-avg.npy'
+            brain_directory = fr'{setup["folder_brain"]}\functional_matrices\SNIP{brain}_ses-0{model}-avg.npy'
             matrix_brain = np.load(brain_directory)
 
             averaged_correlation_matrix_thresholded = apply_density_threshold(matrix_brain, setup['threshold'])
@@ -552,14 +553,17 @@ if setup['comparison'] == 'correlation':
 
         # numberOfModels = 20
 
-        for model in os.listdir(os.path.join(model_folder, 'iter1_LeakyRNN_diag_128_relu'))[:numberOfModels]: # info. brain comparison only
+        folder = os.path.join(model_folder, 'iter1_LeakyRNN_diag_128_relu')
+        models = sorted(os.listdir(folder), key=lambda name: int(name.split('_')[-1]))
+
+        for model in models[:numberOfModels]: # info. brain comparison only
             print(model)
         # for model in os.listdir(model_folder):
             if model == 'times.txt':
                 continue
-            if '4task' in model_folder:
-                pkl_beRNN3 = rf'{model_folder}\iter1_LeakyRNN_diag_128_relu\{model}\var_test_lay1_rule_4task.pkl'
-                pkl_beRNN2 = rf'{model_folder}\iter1_LeakyRNN_diag_128_relu\{model}\corr_test_lay1_rule_4task.pkl'
+            if 'compare' in model_folder:
+                pkl_beRNN3 = rf'{model_folder}\iter1_LeakyRNN_diag_128_relu\{model}\var_test_lay1_rule_all.pkl'
+                pkl_beRNN2 = rf'{model_folder}\iter1_LeakyRNN_diag_128_relu\{model}\corr_test_lay1_rule_all.pkl'
             elif 'multiTask' in model_folder or 'AllTask' in model_folder:
                 pkl_beRNN3 = rf'{model_folder}\{model}\model_month_6\var_test_lay1_rule_all.pkl'
                 pkl_beRNN2 = rf'{model_folder}\{model}\model_month_6\corr_test_lay1_rule_all.pkl'
@@ -736,7 +740,7 @@ elif setup['comparison'] == 'rsa':
         for modelNumber in range(0, numberOfModels):
             # info. 1,3,6,9,12 compare
             if setup['robust_compare'] == False:
-                model = 'iter1_LeakyRNN_diag_256_relu' # attention. hard coded trash
+                model = 'iter1_LeakyRNN_diag_128_relu' # attention. hard coded trash
                 modelList = os.listdir(os.path.join(model_folder, model))
                 if participant != 'beRNN_04':
                     modelList[1], modelList[2], modelList[3], modelList[4] = modelList[2], modelList[3], modelList[4], modelList[1]
@@ -771,7 +775,7 @@ elif setup['comparison'] == 'rsa':
         rdm_vec_dict_beRNN = {s: [vec(r) for r in rdm_list] for s, rdm_list in rdm_dict_beRNN.items()}
         subjects_beRNN = list(rdm_vec_dict_beRNN.keys())  # fix should be the same
 
-        # fix: Are they sorted??
+        # fix: Sort
         # def ascendingNumbers(e):
         #     return int(e.split('_')[0])
         # rdmFiles.sort(key=ascendingNumbers)  # Sort list according to information chunk given in key function
@@ -779,7 +783,6 @@ elif setup['comparison'] == 'rsa':
 
     # info. RSA comparison #############################################################################################
 
-    # First part of comparison variable definition
     if setup['modalityWithin_comparison'] == 'brain':
         subjects_beRNN = subjects_brain
         rdm_vec_dict_beRNN = rdm_vec_dict_brain
@@ -790,44 +793,72 @@ elif setup['comparison'] == 'rsa':
         print('beRNN-beRNN comparison')
     else:
         print('brain-beRNN comparison')
-    within_rsa = {s: [] for s in subjects_beRNN}
-    between_rsa = {s: [] for s in subjects_beRNN}
 
-    # Loop over all combinations and assign results to the right dict (within/between)
-    for s1 in subjects_beRNN:
-        for s2 in subjects_brain:
-            for i, v1 in enumerate(rdm_vec_dict_beRNN[s1]):
-                for j, v2 in enumerate(rdm_vec_dict_brain[s2]):
+    same_modality = setup['modalityWithin_comparison'] in ('brain', 'beRNN')
 
-                    rho = scipy.stats.spearmanr(v1, v2).correlation
-                    # Second part of comparison variable definition
-                    if setup['modalityWithin_comparison'] == 'standard':
-                        if s1 == beRNN_brain_snip_dict[s2]:
-                            within_rsa[s1].append(rho)
-                        else:
-                            between_rsa[s1].append(rho)
-                    else:
-                        if s1 == s2:
-                            if i == j:
-                                continue
-                            else:
-                                within_rsa[s1].append(rho)
-                        else:
-                            between_rsa[s1].append(rho)
+    # info. Statistics
+    # Rows = beRNN models, columns = brain models (identical lists in same-modality cases)
+    vecs = [v for s in subjects_beRNN for v in rdm_vec_dict_beRNN[s]]
+    vecs_brain = [v for s in subjects_brain for v in rdm_vec_dict_brain[s]]
+    labels = np.array([s for s in subjects_beRNN for _ in rdm_vec_dict_beRNN[s]])
+    labels_brain = np.array([beRNN_brain_snip_dict.get(s, s)  # brain -> beRNN subject naming
+                             for s in subjects_brain for _ in rdm_vec_dict_brain[s]])
 
-    # Create dict for each comparison's mean value
-    within_mean = np.array([np.mean(within_rsa[s]) for s in subjects_beRNN])  # shape (5,)
-    between_mean = np.array([np.mean(between_rsa[s]) for s in subjects_beRNN])  # shape (5,) - one difference for each subject (one within vs all between)
+    # Second-order RSA: Spearman rho between every beRNN model and every brain model
+    n = len(vecs)
+    rho = scipy.stats.spearmanr(np.array(vecs).T, np.array(vecs_brain).T).correlation[:n, n:]
 
-    z_within = np.arctanh(within_mean)  # Fisher z
-    z_between = np.arctanh(between_mean)
+    # Fisher z-transform each correlation once, then average later
+    z = np.arctanh(np.clip(rho, -1 + 1e-12, 1 - 1e-12))
+    not_self = ~np.eye(n, dtype=bool) if same_modality else np.ones_like(z, dtype=bool)  # excludes model vs. itself
 
-    # Does the mean difference between each subject deviate significantly from 0
-    t, p = ttest_rel(z_within, z_between)  # H₀: means of paired differences is 0
-    print(f'Within  mean ρ = {within_mean.mean():.3f}')
-    print(f'Between mean ρ = {between_mean.mean():.3f}')
-    print(f'Paired t(4) = {t:.2f}, p = {p:.4f}') # df = n - 1
+    def z_difference(lab):
+        """mean z of within-subject pairs - mean z of between-subject pairs"""
+        same = lab[:, None] == (lab if same_modality else labels_brain)[None, :]
+        return z[same & not_self].mean() - z[~same & not_self].mean()
 
+    observed = z_difference(labels)  # the ground truth
+
+    if setup['robust_compare']:
+        # model permutation (monte carlo test)
+
+        # Null distribution: same statistic after shuffling subject labels over all models
+        rng = np.random.default_rng(0)
+        n_perm = 10_000
+        null = np.array([z_difference(rng.permutation(labels)) for _ in range(n_perm)])
+
+        # One-sided p (H1: within > between); +1 counts the observed assignment itself
+        p = (np.sum(null >= observed - 1e-12) + 1) / (n_perm + 1)
+        test_name = f'Model permutation (Monte Carlo, n = {n_perm}, one-sided)'
+
+        print(f'Observed mean Δz (within - between) = {observed:.3f}')
+        print(f'Null mean Δz                         = {null.mean():.3f}')
+        print(f'{test_name}: p = {p:.4f}')
+
+    else: # permutation between subjects within months to control month effect and focus on subject differences
+        months = np.array([i for s in subjects_beRNN for i in range(len(rdm_vec_dict_beRNN[s]))])
+
+        month_idx = [np.where(months == m)[0] for m in np.unique(months)]
+
+        def permute_within_months(lab, rng):
+            out = lab.copy()
+            for idx in month_idx:
+                out[idx] = rng.permutation(lab[idx])
+            return out
+
+        rng = np.random.default_rng(0)
+        n_perm = 10_000
+        null = np.array([z_difference(permute_within_months(labels, rng))
+                         for _ in range(n_perm)])
+
+        p = (np.sum(null >= observed - 1e-12) + 1) / (n_perm + 1)
+        test_name = f'Month-stratified model permutation (Monte Carlo, n = {n_perm}, one-sided)'
+
+        print(f'Observed mean Δz (within - between) = {observed:.3f}')
+        print(f'Null mean Δz                         = {null.mean():.3f}')
+        print(f'{test_name}: p = {p:.4f}')
+
+    # info. Plot
     # Create ordered list of vectors and labels
     all_vecs_beRNN = []
     labels_beRNN = []
@@ -865,8 +896,8 @@ elif setup['comparison'] == 'rsa':
     rsa_sim = np.zeros((n_models_beRNN, n_models_brain))
     for i in range(n_models_beRNN):
         for j in range(n_models_brain):
-            rho, _ = spearmanr(all_vecs_beRNN[i], all_vecs_brain[j])
-            rsa_sim[i, j] = rho
+            r, _ = spearmanr(all_vecs_beRNN[i], all_vecs_brain[j])
+            rsa_sim[i, j] = r
 
     # Convert to dissimilarity
     rsa_dissim = 1 - rsa_sim
@@ -917,7 +948,6 @@ elif setup['comparison'] == 'rsa':
             tick_positions.append((g * group_size + group_size // 2) + 0.5)
             start = g * group_size
 
-
         rect = patches.Rectangle(
             (start, start),  # (x, y) start position
             group_size,  # width
@@ -928,12 +958,11 @@ elif setup['comparison'] == 'rsa':
         )
         ax.add_patch(rect)
 
-
     # Create text lines
     stats_text = (
-        f"Within mean ρ = {within_mean.mean():.3f}\n"
-        f"Between mean ρ = {between_mean.mean():.3f}\n"
-        f"Paired t(4) = {t:.2f}, p = {p:.4f}"
+        f'Observed mean Δz (within - between) = {observed:.3f}\n'
+        f'Null mean Δz = {null.mean():.3f}\n'
+        f'Permutation test (Monte Carlo, one-sided): p = {p:.4f}'
     )
 
     ax.set_xticks(tick_positions)
@@ -966,7 +995,7 @@ elif setup['comparison'] == 'rsa':
     )
 
     os.makedirs(setup['rsa_directory'], exist_ok=True)
-    plt.savefig(os.path.join(setup['rsa_directory'], 'highDim_correctOnly', rf'RDAmatrix-{os.path.basename(setup["folder_beRNN"])}-{setup["modalityWithin_comparison"]}-{setup["subNetwork_string"]}.pdf'), bbox_inches='tight', dpi=300)
+    plt.savefig(os.path.join(setup['rsa_directory'], setup.get('dataType'), rf'RDAmatrix-{os.path.basename(setup["folder_beRNN"])}-{setup["modalityWithin_comparison"]}-{setup["subNetwork_string"]}.pdf'), bbox_inches='tight', dpi=300)
 
     plt.show()
 
@@ -1009,74 +1038,121 @@ if setup["visualize_fMRI"] == True:
         plt.show()
 
 if setup["correlationOf_correlationMatrices_fMRI"] == True:
-    correlationMatrices = []
-    participant_mapping = []  # Tracken, zu welchem Probanden jede Aufnahme gehört
-    recordings_per_participant = []  # Speichert die echten Blockgrößen für die Patches
-
-    for participant in setup["participants"]:
-        if participant == 'sub-DKHPB':
-            recordings = ['01', '02', '03']
-        else:
-            recordings = ['01', '02', '03', '04', '05']
-
-        recordings_per_participant.append(len(recordings))  # Blockgröße merken (3 oder 5)
-
-        for recording in recordings:
-            print(participant, recording)
-            # Load correlation matrices
-            path = os.path.join(setup["folder_brain"], 'functional_matrices', f'{participant}_ses-{recording}-avg.npy')
-            correlationMatrix = np.load(path)
-            correlationMatrices.append(correlationMatrix)
-            participant_mapping.append(participant)
-
 
     # Function to extract upper triangle (excluding diagonal)
     def upper_triangle(matrix):
         return matrix[np.triu_indices_from(matrix, k=1)]
 
 
+    correlationMatrices = []
+    participant_mapping = []
+    recordings_per_participant = []
+    month_mapping = []
+
+    for participant in setup['participants']:
+        if participant == 'sub-DKHPB':
+            recordings = ['01', '02', '03']
+        else:
+            recordings = ['01', '02', '03', '04', '05']
+
+        recordings_per_participant.append(len(recordings))
+
+        for recording in recordings:
+            print(participant, recording)
+            # Load correlation matrices
+            path = os.path.join(setup['folder_brain'], 'functional_matrices', f'{participant}_ses-{recording}-avg.npy')
+            correlationMatrix = np.load(path)
+            correlationMatrices.append(correlationMatrix)
+            participant_mapping.append(participant)
+            month_mapping.append(int(recording))
+
     # Extract flattened upper triangles
-    flattened_correlationMatrices = [upper_triangle(mat) for mat in correlationMatrices]
+    flattened_correlationMatrices = np.array([upper_triangle(mat) for mat in correlationMatrices])
 
-    # Compute pairwise correlations
-    n = 23
+    # A NaN would make every "null >= observed" comparison False and yield a falsely tiny p
+    if not np.isfinite(flattened_correlationMatrices).all():
+        bad = np.where(~np.isfinite(flattened_correlationMatrices).all(axis=1))[0]
+        raise ValueError(f'NaN/inf in the correlation matrices of recording indices {bad.tolist()}')
+
+    # COMPUTE MATRIX DIMENSION DYNAMICALLY
+    n = len(flattened_correlationMatrices)
+
+    # Second-order correlation: Pearson r between every pair of recordings
     corr_matrix_of_corrs = np.zeros((n, n))
-
-    within_corr = {s: [] for s in setup["participants"]}
-    between_corr = {s: [] for s in setup["participants"]}
-
-    # Loop over all pairs of the 23 recordings
     for i, v1 in enumerate(flattened_correlationMatrices):
         for j, v2 in enumerate(flattened_correlationMatrices):
-            if i == j:
-                continue
-
-            corr, _ = pearsonr(v1, v2)
-            corr_matrix_of_corrs[i, j] = corr
-
-            p1 = participant_mapping[i]
-            p2 = participant_mapping[j]
-
-            if p1 == p2:
-                within_corr[p1].append(corr)
-            else:
-                between_corr[p1].append(corr)
+            if i != j:
+                corr_matrix_of_corrs[i, j], _ = pearsonr(v1, v2)
 
     np.fill_diagonal(corr_matrix_of_corrs, 1)  # Selbstkorrelation auf 1 setzen
 
-    # Create dict for each comparison's mean value
-    within_mean = np.array([np.mean(within_corr[s]) for s in setup["participants"]])
-    between_mean = np.array([np.mean(between_corr[s]) for s in setup["participants"]])
-
-    # T-Test berechnen
-    t, p = ttest_rel(within_mean, between_mean)
+    if not np.isfinite(corr_matrix_of_corrs).all():
+        raise ValueError('Second-order correlation matrix contains NaN (constant input vector?)')
 
     # ==========================================
-    # PLOTTING START (Vollständig korrigiert)
+    # PERMUTATION TEST
     # ==========================================
-    plt.figure(figsize=(10, 10))
+    labels = np.array(participant_mapping)
+    months = np.array(month_mapping)
 
-    # Heatmap zeichnen (ohne xticklabels/yticklabels hier zu übergeben, da wir sie unten via Ticks setzen)
+    # Fisher z-transform each correlation once, then average later
+    z = np.arctanh(np.clip(corr_matrix_of_corrs, -1 + 1e-12, 1 - 1e-12))
+    not_self = ~np.eye(n, dtype=bool)  # excludes recording vs. itself
+
+
+    def within_between_means(lab):
+        """mean z of within-subject pairs, mean z of between-subject pairs"""
+        same = lab[:, None] == lab[None, :]
+        return z[same & not_self].mean(), z[~same & not_self].mean()
+
+
+    def z_difference(lab):
+        """mean z of within-subject pairs - mean z of between-subject pairs"""
+        within_z, between_z = within_between_means(lab)
+        return within_z - between_z
+
+
+    observed_within_z, observed_between_z = within_between_means(labels)
+    observed = observed_within_z - observed_between_z  # the ground truth
+
+    rng = np.random.default_rng(0)
+    n_perm = 10_000
+
+    if setup['robust_compare']:
+        # Recording permutation (Monte Carlo): shuffle subject labels over all models
+        null = np.array([z_difference(rng.permutation(labels)) for _ in range(n_perm)])
+        test_name = f'Recording permutation (Monte Carlo, n = {n_perm}, one-sided)'
+        short_name = 'Recording permutation'
+
+    else:
+        # Shuffle subject labels only within months: controls the month effect
+        month_idx = [np.where(months == m)[0] for m in np.unique(months)]
+
+
+        def permute_within_months(lab, rng):
+            out = lab.copy()
+            for idx in month_idx:
+                out[idx] = rng.permutation(lab[idx])
+            return out
+
+
+        null = np.array([z_difference(permute_within_months(labels, rng))
+                         for _ in range(n_perm)])
+        test_name = f'Month-stratified recording permutation (Monte Carlo, n = {n_perm}, one-sided)'
+        short_name = 'Month-stratified permutation'
+
+    # One-sided p (H1: within > between); +1 counts the observed assignment itself
+    p = (np.sum(null >= observed - 1e-12) + 1) / (n_perm + 1)
+
+    print(f'Observed mean Δz (within - between) = {observed:.3f}')
+    print(f'Null mean Δz                         = {null.mean():.3f}')
+    print(f'{test_name}: p = {p:.4f}')
+
+    # ==========================================
+    # PLOTTING START
+    # ==========================================
+    fig = plt.figure(figsize=(10, 10))
+
     ax = sns.heatmap(
         corr_matrix_of_corrs,
         cmap="gist_gray",
@@ -1093,30 +1169,24 @@ if setup["correlationOf_correlationMatrices_fMRI"] == True:
     tick_positions = []
     current_start = 0
 
-    # Draw rectangles dynamically based on REAL fMRI block sizes
+    # Draw rectangles dynamically
     for group_size in recordings_per_participant:
-        # Berechne die Mitte des Blocks für das Label
         tick_positions.append(current_start + group_size / 2)
 
-        # Weißes Quadrat um den aktuellen Probanden-Block zeichnen
         rect = patches.Rectangle(
-            (current_start, current_start),  # Startpunkt (X, Y)
-            group_size,  # Breite
-            group_size,  # Höhe
-            fill=False,  # Nicht ausfüllen
-            edgecolor='white',  # Rahmenfarbe
-            linewidth=5  # Liniendicke
+            (current_start, current_start),
+            group_size,
+            group_size,
+            fill=False,
+            edgecolor='white',
+            linewidth=5
         )
         ax.add_patch(rect)
-
-        # Startpunkt für den nächsten Probanden-Block verschieben
         current_start += group_size
 
-    # Setze Ticks exakt in die Mitte der echten Blöcke
     ax.set_xticks(tick_positions)
     ax.set_yticks(tick_positions)
 
-    # Setze die Label-Texte und Schriftgrößen
     ax.set_xticklabels(setup['paper_nomenclatur'], rotation=0, fontsize=26)
     ax.set_yticklabels(setup['paper_nomenclatur'], rotation=90, fontsize=26)
 
@@ -1124,17 +1194,17 @@ if setup["correlationOf_correlationMatrices_fMRI"] == True:
     cbar = ax.collections[0].colorbar
     cbar.ax.tick_params(labelsize=26)
 
-    # Statistiken als Textblock formatieren
+    # Statistiken als Textblock formatieren (means: averaged in z, back-transformed to r)
     stats_text = (
-        f"Within mean ρ = {within_mean.mean():.3f}\n"
-        f"Between mean ρ = {between_mean.mean():.3f}\n"
-        f"Paired t(4) = {t:.2f}, p = {p:.4f}"
+        f"Within mean r = {np.tanh(observed_within_z):.3f}\n"
+        f"Between mean r = {np.tanh(observed_between_z):.3f}\n"
+        f"{short_name}\n"
+        f"Δz = {observed:.3f}, p = {p:.4f}"
     )
 
     plt.tight_layout()
-    plt.subplots_adjust(bottom=0.25)  # Platz nach unten schaffen für den Text
+    plt.subplots_adjust(bottom=0.25)
 
-    # Statistiken mittig unter dem Plot platzieren
     plt.figtext(
         0.45, 0.12,
         stats_text,
@@ -1143,45 +1213,21 @@ if setup["correlationOf_correlationMatrices_fMRI"] == True:
         linespacing=1.5
     )
 
+    # Separate file names so the two test variants do not overwrite each other or the original
     plt.savefig(
-        r'C:\Users\oliver.frank\Desktop\PyProjects\beRNNmodels\__correlationPlots\correlation_plot_BNN.pdf',
+        rf'C:\Users\oliver.frank\Desktop\PyProjects\beRNNmodels\__correlationPlots\correlation_plot_BNN.pdf',
         bbox_inches='tight',
         dpi=300
     )
 
     plt.show()
 
+
 if setup["correlationOf_correlationMatrices_beRNN"] == True:
-    correlationMatrices = []
-    participant_mapping = []
-    recordings_per_participant = []
 
-    for participant in setup["participants_beRNN"]:
-        # DYNAMISCHER PFAD: Ersetzt das feste beRNN_03 durch den aktuellen Schleifen-Probanden
-        modelPath = rf'C:\Users\oliver.frank\Desktop\PyProjects\beRNNmodels\compare_4task_{participant}_highDim_128_hp8\highDim\{participant}\14\iter1_LeakyRNN_diag_128_relu'
-
-        # Sicherheits-Check falls ein Ordner fehlt
-        if not os.path.exists(modelPath):
-            print(f"WARNUNG: Pfad existiert nicht: {modelPath}")
-            continue
-
-        modelList = os.listdir(modelPath)
-
-        if participant == 'beRNN_04':
-            numberOfModels = 3
-        else:
-            numberOfModels = 5
-
-        recordings_per_participant.append(numberOfModels)
-
-        for modelNumber in range(0, numberOfModels):
-            # Load correlation matrices
-            path_to_pickle = os.path.join(modelPath, modelList[modelNumber], 'corr_test_lay1_rule_4task.pkl')
-            correlationMatrix_ = load_pickle(path_to_pickle)
-
-            correlationMatrix = correlationMatrix_['h_corr_all'].mean(axis=2)
-            correlationMatrices.append(correlationMatrix)
-            participant_mapping.append(participant)
+    def natural_key(name):
+        """Sort 'model_2' before 'model_10'."""
+        return [int(t) if t.isdigit() else t.lower() for t in re.split(r'(\d+)', name)]
 
 
     # Function to extract upper triangle (excluding diagonal)
@@ -1189,46 +1235,128 @@ if setup["correlationOf_correlationMatrices_beRNN"] == True:
         return matrix[np.triu_indices_from(matrix, k=1)]
 
 
+    correlationMatrices = []
+    participant_mapping = []
+    recordings_per_participant = []
+    month_mapping = []  # month index of every model (stratum for the permutation)
+    tick_labels = []  # only labels of participants that were actually loaded
+
+    for participant, paper_label in zip(setup['participants_beRNN'], setup['paper_nomenclatur']):
+        folder_beRNN = setup["folder_beRNN"].replace("beRNN_01", participant, 1)
+        modelPath = rf'{folder_beRNN}\{setup["dataType"]}\{participant}\14\iter1_LeakyRNN_diag_256_relu'
+
+        if not os.path.exists(modelPath):
+            print(f"WARNUNG: Pfad existiert nicht: {modelPath}")
+            continue
+
+        # Explicit order: os.listdir() does not guarantee one, and the month index depends on it
+        modelList = sorted(
+            (d for d in os.listdir(modelPath) if os.path.isdir(os.path.join(modelPath, d))),
+            key=natural_key
+        )
+
+        if participant == 'beRNN_04':
+            numberOfModels = 3
+        else:
+            numberOfModels = 5
+
+        recordings_per_participant.append(numberOfModels)
+        tick_labels.append(paper_label)
+
+        for modelNumber in range(0, numberOfModels):
+            # Load correlation matrices
+            path_to_pickle = os.path.join(modelPath, modelList[modelNumber], 'corr_test_lay1_rule_all.pkl')
+            correlationMatrix_ = load_pickle(path_to_pickle)
+
+            correlationMatrix = correlationMatrix_['h_corr_all'].mean(axis=2)
+            correlationMatrices.append(correlationMatrix)
+            participant_mapping.append(participant)
+            month_mapping.append(modelNumber)
+            print(f'{participant} | month index {modelNumber} | {modelList[modelNumber]}')
+
     # Extract flattened upper triangles
-    flattened_correlationMatrices = [upper_triangle(mat) for mat in correlationMatrices]
+    flattened_correlationMatrices = np.array([upper_triangle(mat) for mat in correlationMatrices])
+
+    # A NaN would make every "null >= observed" comparison False and yield a falsely tiny p
+    if not np.isfinite(flattened_correlationMatrices).all():
+        bad = np.where(~np.isfinite(flattened_correlationMatrices).all(axis=1))[0]
+        raise ValueError(f'NaN/inf in the correlation matrices of model indices {bad.tolist()}')
 
     # COMPUTE MATRIX DIMENSION DYNAMICALLY (Verhindert Dimensionsfehler bei n=23)
     n = len(flattened_correlationMatrices)
+
+    # Second-order correlation: Pearson r between every pair of models
     corr_matrix_of_corrs = np.zeros((n, n))
-
-    within_corr = {s: [] for s in setup["participants_beRNN"]}
-    between_corr = {s: [] for s in setup["participants_beRNN"]}
-
-    # Loop over all pairs
     for i, v1 in enumerate(flattened_correlationMatrices):
         for j, v2 in enumerate(flattened_correlationMatrices):
-            if i == j:
-                continue
-
-            corr, _ = pearsonr(v1, v2)
-            corr_matrix_of_corrs[i, j] = corr
-
-            p1 = participant_mapping[i]
-            p2 = participant_mapping[j]
-
-            if p1 == p2:
-                within_corr[p1].append(corr)
-            else:
-                between_corr[p1].append(corr)
+            if i != j:
+                corr_matrix_of_corrs[i, j], _ = pearsonr(v1, v2)
 
     np.fill_diagonal(corr_matrix_of_corrs, 1)  # Selbstkorrelation auf 1 setzen
 
-    # Create dict for each comparison's mean value
-    within_mean = np.array([np.mean(within_corr[s]) for s in setup["participants_beRNN"] if len(within_corr[s]) > 0])
-    between_mean = np.array([np.mean(between_corr[s]) for s in setup["participants_beRNN"] if len(between_corr[s]) > 0])
-
-    # T-Test berechnen
-    t, p = ttest_rel(within_mean, between_mean)
+    if not np.isfinite(corr_matrix_of_corrs).all():
+        raise ValueError('Second-order correlation matrix contains NaN (constant input vector?)')
 
     # ==========================================
-    # PLOTTING START (Mit dynamischen Achsen)
+    # PERMUTATION TEST
     # ==========================================
-    fig = plt.figure(figsize=(10, 10))  # Höher für den Text unten
+    labels = np.array(participant_mapping)
+    months = np.array(month_mapping)
+
+    # Fisher z-transform each correlation once, then average later
+    z = np.arctanh(np.clip(corr_matrix_of_corrs, -1 + 1e-12, 1 - 1e-12))
+    not_self = ~np.eye(n, dtype=bool)  # excludes model vs. itself
+
+
+    def within_between_means(lab):
+        """mean z of within-subject pairs, mean z of between-subject pairs"""
+        same = lab[:, None] == lab[None, :]
+        return z[same & not_self].mean(), z[~same & not_self].mean()
+
+
+    def z_difference(lab):
+        """mean z of within-subject pairs - mean z of between-subject pairs"""
+        within_z, between_z = within_between_means(lab)
+        return within_z - between_z
+
+
+    observed_within_z, observed_between_z = within_between_means(labels)
+    observed = observed_within_z - observed_between_z  # the ground truth
+
+    rng = np.random.default_rng(0)
+    n_perm = 10_000
+
+    if setup['robust_compare']:
+        # Model permutation (Monte Carlo): shuffle subject labels over all models
+        null = np.array([z_difference(rng.permutation(labels)) for _ in range(n_perm)])
+        test_name = f'Model permutation (Monte Carlo, n = {n_perm}, one-sided)'
+        short_name = 'Model permutation'
+
+    else:
+        # Shuffle subject labels only within months: controls the month effect
+        month_idx = [np.where(months == m)[0] for m in np.unique(months)]
+
+
+        def permute_within_months(lab, rng):
+            out = lab.copy()
+            for idx in month_idx:
+                out[idx] = rng.permutation(lab[idx])
+            return out
+
+
+        null = np.array([z_difference(permute_within_months(labels, rng))
+                         for _ in range(n_perm)])
+        test_name = f'Month-stratified model permutation (Monte Carlo, n = {n_perm}, one-sided)'
+        short_name = 'Month-stratified permutation'
+
+    # One-sided p (H1: within > between); +1 counts the observed assignment itself
+    p = (np.sum(null >= observed - 1e-12) + 1) / (n_perm + 1)
+
+    print(f'Observed mean Δz (within - between) = {observed:.3f}')
+    print(f'Null mean Δz                         = {null.mean():.3f}')
+    print(f'{test_name}: p = {p:.4f}')
+
+    fig = plt.figure(figsize=(10, 10))
 
     ax = sns.heatmap(
         corr_matrix_of_corrs,
@@ -1266,18 +1394,17 @@ if setup["correlationOf_correlationMatrices_beRNN"] == True:
     ax.set_yticks(tick_positions)
 
     # Setze die Label-Texte und Schriftgrößen
-    ax.set_xticklabels(setup['paper_nomenclatur'], rotation=0, fontsize=26)
-    ax.set_yticklabels(setup['paper_nomenclatur'], rotation=90, fontsize=26)
+    ax.set_xticklabels(tick_labels, rotation=0, fontsize=26)
+    ax.set_yticklabels(tick_labels, rotation=90, fontsize=26)
 
     # Colorbar font sizes
     cbar = ax.collections[0].colorbar
     cbar.ax.tick_params(labelsize=26)
 
-    # Statistiken als Textblock formatieren
     stats_text = (
-        f"Within mean ρ = {within_mean.mean():.3f}\n"
-        f"Between mean ρ = {between_mean.mean():.3f}\n"
-        f"Paired t(4) = {t:.2f}, p = {p:.4f}"
+        f"Within mean r = {np.tanh(observed_within_z):.3f}\n"
+        f"Between mean r = {np.tanh(observed_between_z):.3f}\n"
+        f"Δz = {observed:.3f}, p = {p:.4f}"
     )
 
     plt.tight_layout()
@@ -1292,8 +1419,10 @@ if setup["correlationOf_correlationMatrices_beRNN"] == True:
         linespacing=1.5
     )
 
+    # Separate file names so the two test variants do not overwrite each other or the original
+    # suffix = 'perm_free' if setup['robust_compare'] else 'perm_month'
     plt.savefig(
-        r'C:\Users\oliver.frank\Desktop\PyProjects\beRNNmodels\__correlationPlots\correlation_plot_RNN.pdf',
+        rf'C:\Users\oliver.frank\Desktop\PyProjects\beRNNmodels\__correlationPlots\correlation_plot_RNN_{setup["dataType"]}.pdf',
         bbox_inches='tight',
         dpi=300
     )
@@ -1375,9 +1504,9 @@ if setup["plotTopMarkerOverDensities"] == True:
 
     densities = ['0.1', '0.2', '0.3', '0.4', '0.5', '0.6', '0.7', '0.8', '0.9', '1.0']
     for density in densities:
-        plot_folder = 'densityPlots_4Task_brain'
+        plot_folder = 'densityPlots_multiTask_beRNN_highDim_correctOnly'
         directory = r'C:\Users\oliver.frank\Desktop\PyProjects\beRNNmodels\__topologicalMarker_pValue_lists'
-        file_path = os.path.join(directory, f'topologicalMarker_dict_brain_{density}.json')
+        file_path = os.path.join(directory, f'topologicalMarker_dict_beRNN_compare_multi_beRNN_01_highDim_correctOnly_256_hp_8_{density}.json')
 
         with open(file_path, 'r') as f:
             data = json.load(f)

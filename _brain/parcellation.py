@@ -9,7 +9,8 @@ import re
 from _analysis import clustering
 
 '''
-- Computes brain parcellations of global and subnetworks
+- Computes brain parcellations of global and subnetworks (after contrast.py preprocessing)
+- Creates RDMs from contrast vectors
 '''
 
 # Prepare atlas ******************************************************************
@@ -70,7 +71,6 @@ for task in taskList:
         np.save(os.path.join(directory_subject, f'{subject}_{task}_contrast_parcellation.npy'), parcellated_array)
 
         print(f"Parcellation sucessful. Final number of regions: {len(parcellated_array)}")
-
 
 
 # info. Concatenate the parcellated task vectors along each other ***************************

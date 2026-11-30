@@ -29,7 +29,7 @@ smoothing_fwhm = 6
 n_jobs = 6
 verbose = 1
 output_dir = r'W:\group_csp\in_house_datasets\bernn\mri\derivatives\firstlevel_nilearn_0.11.1'
-output_dir = r'/zi/flstorage/group_csp/in_house_datasets/bernn/mri/derivatives/firstlevel_nilearn_0.11.1'
+# output_dir = r'/zi/flstorage/group_csp/in_house_datasets/bernn/mri/derivatives/firstlevel_nilearn_0.11.1'
 minimize_memory = False
 confounds_selection = ['trans_x','trans_x_derivative1','trans_x_power2','trans_x_derivative1_power2',
                        'trans_y','trans_y_derivative1','trans_y_power2','trans_y_derivative1_power2',
@@ -50,17 +50,13 @@ standardize = True
 
 task_label = "reward"
 contrasts = {
-    # 1. Die einzelnen Entscheidungs-Momente (falls du sie separat ansehen willst)
     "decision_money": "decision_action_money",
     "decision_verbal": "decision_action_verbal",
     "decision_control": "decision_action_control",
 
-    # 2. Deine gewünschten Kontraste für den Moment der Entscheidung vs. Kontrolle:
-    # (Das ersetzt dein altes "UCS - no UCS")
     "UCSGnoUCS": "decision_action_money - decision_action_control",
     "noUCSGUCS": "decision_action_control - decision_action_money",
 
-    # 3. Optional: Die Planungsphasen (Antizipation), falls du sie auch auswerten willst:
     "anticipation_money_vs_control": "anticipation_money - anticipation_control"
 }
 
