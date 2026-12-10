@@ -15,6 +15,7 @@ from nilearn.glm import threshold_stats_img
 - Compute first level models for brain dataset using nilearn
 '''
 
+
 ###############################################################################
 ## Fixed settings for all tasks
 ###############################################################################
@@ -38,6 +39,7 @@ confounds_selection = ['trans_x','trans_x_derivative1','trans_x_power2','trans_x
                        'rot_y','rot_y_derivative1','rot_y_derivative1_power2','rot_y_power2',
                        'rot_z','rot_z_derivative1','rot_z_power2','rot_z_derivative1_power2']
 standardize = True
+
 
 ###############################################################################
 ## Specific settings for this task
@@ -77,7 +79,6 @@ contrasts = {
 #     'incongruent_Gt_neutral': '((incongruentleft + incongruentright) / 2) - ((neutralleft + neutralright) / 2)',
 #     'congruent_Gt_neutral': '((congruentleft + congruentright) / 2) - ((neutralleft + neutralright) / 2)'
 # }
-
 
 
 ###############################################################################
@@ -214,6 +215,7 @@ def process_events(events_subject,task_label):
         df = pd.DataFrame(rows).sort_values("onset").reset_index(drop=True)
 
     return df
+
 
 ###############################################################################
 ## Run first level models for this task
