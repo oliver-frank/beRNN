@@ -76,7 +76,8 @@ get_curves <- function(model) {
 }
 
 curves  <- get_curves(m)
-overall <- get_curves(m_noPart) %>% distinct(Month, value)
+overall <- get_curves(m_noPart) %>% group_by(Month) %>%
+  summarise(value = 100 * plogis(mean(qlogis(value / 100))))
 
 observed <- df_final %>%
   group_by(Participant, Month) %>%

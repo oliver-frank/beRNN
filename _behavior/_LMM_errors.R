@@ -43,7 +43,7 @@ fit_task <- function(d_task) {
   # Null: Category baseline (plus optional Month / spline)
   m_null <- tryCatch(
     gamlss(
-      cbind(count, total - count) ~ Category,
+      cbind(count, total - count) ~ Category + pb(Month),
       family = BI(), data = d_task, n.cyc = 200, trace = FALSE
     ),
     error = function(e) NULL
@@ -52,7 +52,7 @@ fit_task <- function(d_task) {
   # Alternative: adds Participant x Category interaction (and optional Month trajectory)
   m_alt <- tryCatch(
     gamlss(
-      cbind(count, total - count) ~ Category * Participant,
+      cbind(count, total - count) ~ Category * Participant + pb(Month),
       family = BI(), data = d_task, n.cyc = 200, trace = FALSE
     ),
     error = function(e) NULL

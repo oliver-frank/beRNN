@@ -200,7 +200,7 @@ def load_trials(rng,task,mode,batchSize,data,errorComparison):
                     x_1 = np.load(currentQuartett[1][0])  # Input
                     y_1 = np.load(currentQuartett[1][2])  # Participant Response
                     y_loc_1 = np.load(currentQuartett[1][1])  # Ground Truth # yLoc
-                    response_1 = np.load(currentQuartett[0][3], allow_pickle=True)  # Objective Ground Truth - only needed for training if error balancing is applied
+                    response_1 = np.load(currentQuartett[1][3], allow_pickle=True)  # Objective Ground Truth - only needed for training if error balancing is applied
 
                     # Decrease first dimension size of batches to the size of the smallest by truncating first fixation epoch rows
                     truncated_arrays_x = truncate_to_smallest([x_0, x_1])
@@ -222,12 +222,12 @@ def load_trials(rng,task,mode,batchSize,data,errorComparison):
                     x_1 = np.load(currentQuartett[1][0])  # Input
                     y_1 = np.load(currentQuartett[1][2])  # Participant Response
                     y_loc_1 = np.load(currentQuartett[1][1])  # Ground Truth # yLoc
-                    response_1 = np.load(currentQuartett[0][3], allow_pickle=True)  # Objective Ground Truth - only needed for training if error balancing is applied
+                    response_1 = np.load(currentQuartett[1][3], allow_pickle=True)  # Objective Ground Truth - only needed for training if error balancing is applied
 
                     x_2 = np.load(currentQuartett[2][0])  # Input
                     y_2 = np.load(currentQuartett[2][2])  # Participant Response
                     y_loc_2 = np.load(currentQuartett[2][1])  # Ground Truth # yLoc
-                    response_2 = np.load(currentQuartett[0][3], allow_pickle=True)  # Objective Ground Truth - only needed for training if error balancing is applied
+                    response_2 = np.load(currentQuartett[2][3], allow_pickle=True)  # Objective Ground Truth - only needed for training if error balancing is applied
 
                     # Decrease first dimension size of batches to the size of the smallest by truncating first fixation epoch rows
                     truncated_arrays_x = truncate_to_smallest([x_0, x_1, x_2])
@@ -249,17 +249,17 @@ def load_trials(rng,task,mode,batchSize,data,errorComparison):
                     x_1 = np.load(currentQuartett[1][0])  # Input
                     y_1 = np.load(currentQuartett[1][2])  # Participant Response
                     y_loc_1 = np.load(currentQuartett[1][1])  # Ground Truth # yLoc
-                    response_1 = np.load(currentQuartett[0][3], allow_pickle=True)  # Objective Ground Truth - only needed for training if error balancing is applied
+                    response_1 = np.load(currentQuartett[1][3], allow_pickle=True)  # Objective Ground Truth - only needed for training if error balancing is applied
 
                     x_2 = np.load(currentQuartett[2][0])  # Input
                     y_2 = np.load(currentQuartett[2][2])  # Participant Response
                     y_loc_2 = np.load(currentQuartett[2][1])  # Ground Truth # yLoc
-                    response_2 = np.load(currentQuartett[0][3], allow_pickle=True)  # Objective Ground Truth - only needed for training if error balancing is applied
+                    response_2 = np.load(currentQuartett[2][3], allow_pickle=True)  # Objective Ground Truth - only needed for training if error balancing is applied
 
                     x_3 = np.load(currentQuartett[3][0])  # Input
                     y_3 = np.load(currentQuartett[3][2])  # Participant Response
                     y_loc_3 = np.load(currentQuartett[3][1])  # Ground Truth # yLoc
-                    response_3 = np.load(currentQuartett[0][3], allow_pickle=True)  # Objective Ground Truth - only needed for training if error balancing is applied
+                    response_3 = np.load(currentQuartett[3][3], allow_pickle=True)  # Objective Ground Truth - only needed for training if error balancing is applied
 
                     # Decrease first dimension size of batches to the size of the smallest by truncating first fixation epoch rows
                     truncated_arrays_x = truncate_to_smallest([x_0, x_1, x_2, x_3])

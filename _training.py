@@ -196,7 +196,7 @@ def get_default_hp(ruleset):
         'n_rnn': 256,  # number of recurrent units for one hidden layer architecture
         'n_rnn_per_layer': [16, 16, 16],
         'optimizer': 'adam',  # 'adam', 'sgd'
-        'participant': 'beRNN_00',  # Participant to take
+        'participant': 'beRNN_03',  # Participant to take
         'p_weight_train': None,
         'rnn_type': 'LeakyRNN',  # Type of RNNs: NonRecurrent, LeakyRNN, LeakyGRU, EILeakyGRU | GRU, LSTM
         'rng': np.random.default_rng(),  # add seed here if you want to make it reproducible e.g. (42)
@@ -648,7 +648,7 @@ def train(data_dir, model_dir, train_data, eval_data, hp=None, max_steps=4800, d
                     if step % display_step == 0:  # III: Every 500 steps (20000 trials) do the evaluation
                         log['trials'].append(step * hp['batch_size'])
                         log['times'].append(time.time() - t_start)
-                        log = do_eval(sess, model, log, hp['rule_trains'], train_data, step, data_dir)
+                        log = do_eval(sess, model, log, hp['rule_trains'], eval_data, step, data_dir)
                         elapsed_time = time.time() - t_start  # Calculate elapsed time
                         print(f"Elapsed time after batch number {trialsLoaded}: {elapsed_time:.2f} seconds")
                         # After training

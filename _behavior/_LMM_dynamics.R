@@ -32,7 +32,7 @@ dat$Month <- dat$Month_num
 # ---- 2. Models -----------------------------------------------------------------
 # Simpler baseline without Subject-specific splines
 m_base <- gamlss(
-  Value ~ Marker + pb(Month),
+  Value ~ Subject + Marker + pb(Month),
   family = NO(),
   data = dat,
   n.cyc = 200
@@ -40,7 +40,7 @@ m_base <- gamlss(
 
 # Full model with main and by-group penalized splines over Month
 fit <- gamlss(
-  Value ~ Marker + pvc(Month, by = Subject),
+  Value ~ Subject + Marker + pvc(Month, by = Subject),
   family = NO(),
   data = dat,
   n.cyc = 200
