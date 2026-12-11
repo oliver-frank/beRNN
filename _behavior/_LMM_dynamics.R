@@ -2,7 +2,7 @@
 library(tidyverse)
 library(gamlss)
 
-target_dir <- "C:/Users/oliver.frank/Desktop/PyProjects/beRNN/data/"
+target_dir <- "W:\\group_csp\\analyses\\oliver.frank\\Data\\splineAnalysis\\dynamics\\"
 out_dir    <- target_dir # change if you want outputs saved elsewhere
 markers    <- c("Marker_1", "Marker_2", "Marker_3")
 
@@ -65,26 +65,6 @@ coef_table <- as.data.frame(summary(fit, type = "qr", save = TRUE)$coef.table) %
 print(coef_table)
 
 # ---- 5. Spline / trajectory curves ---------------------------------------------
-# Marginal Marker curves over Month with Subject effects held at their mean
-get_marker_curves <- function(model, data) {
-  subj_cols <- grep("^Subject", names(coef(model)), value = TRUE)
-  X_subj    <- model.matrix(~ Subject, data = data)[, -1, drop = FALSE]
-  common_s  <- intersect(colnames(X_subj), subj_cols)
-  subj_eff  <- if (length(common_s) > 0) {
-    drop(X_subj[, common_s, drop = FALSE] %*% coef(model)[common_s])
-  } else {
-    rep(0, nrow(data))
-  }
-  
-  data %>%
-    mutate(mu_adj = model$mu.lp - subj_eff + mean(subj_eff)) %>%
-    group_by(Marker, Month) %>%
-    summarise(value = mean(mu_adj), .groups = "drop") %>%
-    group_by(Marker) %>%
-    reframe(as.data.frame(spline(Month, value, n = 200, method = "natural", ties = mean))) %>%
-    transmute(Marker, Month = x, value = y)
-}
-
 # Subject-specific curves over Month averaged across Markers
 get_subject_curves <- function(model, data) {
   mark_cols <- grep("^Marker", names(coef(model)), value = TRUE)
@@ -105,12 +85,21 @@ get_subject_curves <- function(model, data) {
     transmute(Subject, Month = x, value = y)
 }
 
-marker_curves  <- get_marker_curves(fit, dat)
 subject_curves <- get_subject_curves(fit, dat)
 
-observed_marker <- dat %>%
-  group_by(Marker, Month) %>%
-  summarise(value = mean(Value), .groups = "drop")
+# one overall spline: shared pb(Month) at the average Subject and Marker effect
+X    <- model.matrix(~ Subject + Marker, data = dat)[, -1, drop = FALSE]
+b    <- coef(m_base)[colnames(X)]
+is_s <- startsWith(colnames(X), "Subject")
+subj <- drop(X[, is_s, drop = FALSE] %*% b[is_s])
+mark <- drop(X[, !is_s, drop = FALSE] %*% b[!is_s])
+
+overall <- dat %>%
+  mutate(mu_adj = m_base$mu.lp - subj - mark + mean(c(0, b[is_s])) + mean(mark)) %>%
+  group_by(Month) %>%
+  summarise(value = mean(mu_adj), .groups = "drop") %>%
+  reframe(as.data.frame(spline(Month, value, n = 200, method = "natural"))) %>%
+  transmute(Month = x, value = y)
 
 observed_subject <- dat %>%
   group_by(Subject, Month) %>%
@@ -118,17 +107,10 @@ observed_subject <- dat %>%
 
 month_breaks <- sort(unique(dat$Month))
 
-# Marker trajectories across Month
-p_markers <- ggplot(marker_curves, aes(Month, value, colour = Marker)) +
-  geom_line(linewidth = 1) +
-  geom_point(data = observed_marker, alpha = 0.7) +
-  scale_x_continuous(breaks = month_breaks) +
-  labs(y = "Predicted Value", title = "Marker trajectories over Month (Subject averaged)") +
-  theme_bw()
-
-# Subject trajectories faceted by Subject
+# Subject trajectories faceted by Subject (dashed: overall spline)
 p_subjects <- ggplot(subject_curves, aes(Month, value)) +
   geom_point(data = observed_subject, alpha = 0.6) +
+  geom_line(data = overall, linetype = 2) +
   geom_line(colour = "steelblue", linewidth = 1) +
   scale_x_continuous(breaks = month_breaks) +
   facet_wrap(~ Subject) +
@@ -139,6 +121,5 @@ p_subjects <- ggplot(subject_curves, aes(Month, value)) +
 write_excel_csv2(coef_table, file.path(out_dir, "markers_gamlss_coefficients.csv"))
 
 pdf(file.path(out_dir, "markers_gamlss_spline_curves.pdf"), width = 11, height = 8)
-print(p_markers)
 print(p_subjects)
 dev.off()

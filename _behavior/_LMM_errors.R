@@ -3,7 +3,7 @@ library(tidyverse)
 library(gamlss)
 
 # ---- 1. Data -------------------------------------------------------------------
-data_path <- "C:\\Users\\oliver.frank\\Desktop\\PyProjects\\Data\\all_tasks_flat_counts_monthWise.csv"
+data_path <- "W:\\group_csp\\analyses\\oliver.frank\\Data\\splineAnalysis\\errors\\all_tasks_flat_counts_monthWise.csv"
 all_data  <- read.csv(data_path, stringsAsFactors = FALSE)
 
 # Keep categories with >= 10 counts for every participant; pool the rest into OTHER_RARE
@@ -52,7 +52,7 @@ fit_task <- function(d_task) {
   # Alternative: adds Participant x Category interaction (and optional Month trajectory)
   m_alt <- tryCatch(
     gamlss(
-      cbind(count, total - count) ~ Category * Participant + pb(Month),
+      cbind(count, total - count) ~ Category * Participant + pvc(Month),
       family = BI(), data = d_task, n.cyc = 200, trace = FALSE
     ),
     error = function(e) NULL

@@ -41,6 +41,7 @@ def _get_hp_ranges():
     hp_ranges['learning_rate'] = [0.0015, 0.001, 0.0005, 0.0001]
     hp_ranges['learning_rate_mode'] = ['constant', 'exp_range', 'triangular2']
     # hp_ranges['errorBalancingValue'] = [1., 5.]
+    hp_ranges['batch_size'] = [40, 80]
     return hp_ranges
 
 # Visualizes overlay of several grid searches for one participant
@@ -626,8 +627,9 @@ if __name__ == '__main__':
                'l2_weight': 'L2 weight',
                'target_perf': 'Target perf.',
                'learning_rate': 'Learning rate',
-               'learning_rate_mode': 'Learning rate mode'}
+               'learning_rate_mode': 'Learning rate mode',
                 # 'errorBalancingValue': 'Error balancing value'}
+                'batch_size': 'batch_size'}
 
     foldersToOverlay = ['show-grid_multi_beRNN_03_highDim_16',
                         'show-grid_multi_beRNN_03_highDim_32',

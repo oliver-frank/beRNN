@@ -1011,7 +1011,7 @@ def preprocess_RP(opened_xlsxFile, questionnare_files, list_allSessions, sequenc
 
                 if Output[i][j][0] != 'screen' and Output[i][j][0] != 'noResponse' and Output[i][j][0] != 'NoResponse' and Output[i][j][0] != 'Fixation Cross'\
                         and safe_isnan(Output[i][j][0]) == False:
-                    Output[i][j][outputDict[Output[i][j][0]]] = np.float32(0.85)
+                    Output[i][j][outputDict[Output[i][j][0]]+1] = np.float32(0.85)
                 else:
                     for k in range(2, 34):
                         Output[i][j][k] = np.float32(0.05)
@@ -1371,7 +1371,7 @@ def preprocess_WM(opened_xlsxFile, questionnare_files, list_allSessions, sequenc
 
                     if Output[i][j][0] != 'screen' and Output[i][j][0] != 'noResponse' and Output[i][j][0] != 'NoResponse' and Output[i][j][0] != 'Fixation Cross'\
                             and Output[i][j][1] != 'Fixation Cross' and Output[i][j][1] != 'Response' and safe_isnan(Output[i][j][0]) == False:
-                        Output[i][j][outputDict[Output[i][j][chosenColumn]]] = np.float32(0.85)
+                        Output[i][j][outputDict[Output[i][j][chosenColumn]]+2] = np.float32(0.85)
                         noResponse = 0
                     else:
                         for k in range(3, 35):

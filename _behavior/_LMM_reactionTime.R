@@ -3,7 +3,7 @@ library(jsonlite)
 library(tidyverse)
 library(gamlss)
 
-dir <- "W:/group_csp/analyses/oliver.frank/Data"
+dir <- "W:/group_csp/analyses/oliver.frank/Data/splineAnalysis/reactionTime"
 
 # ---- 1. Data -------------------------------------------------------------------
 process_json_robust <- function(filepath, value_name) {
@@ -74,8 +74,19 @@ get_curves <- function(model) {
 }
 
 curves  <- get_curves(m)
-overall <- get_curves(m_noPart) %>% group_by(Month) %>%
-  summarise(value = exp(mean(log(value))))
+
+X    <- model.matrix(~ Participant + Complexity + Task, data = df_final)[, -1, drop = FALSE]
+b    <- coef(m_noPart)[colnames(X)]
+is_p <- startsWith(colnames(X), "Participant")
+part <- drop(X[, is_p, drop = FALSE] %*% b[is_p])
+covs <- drop(X[, !is_p, drop = FALSE] %*% b[!is_p])
+
+# dashed overall spline function
+overall <- df_final %>%
+  mutate(eta = m_noPart$mu.lp - part - covs + mean(c(0, b[is_p])) + mean(covs)) %>%
+  distinct(Month, eta) %>%
+  reframe(as.data.frame(spline(Month, eta, n = 200, method = "natural", ties = mean))) %>%
+  transmute(Month = x, value = exp(y))
 
 observed <- df_final %>%
   group_by(Participant, Month) %>%
