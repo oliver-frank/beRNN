@@ -9,7 +9,7 @@ markers    <- c("Marker_1", "Marker_2", "Marker_3")
 # ---- 1. Data (wide -> long over markers) ---------------------------------------
 dat <- list.files(
   target_dir,
-  pattern = "trajectory_data_.*highDim_correctOnly.*\\.csv$",
+  pattern = "trajectory_data_.*highDim.*\\.csv$",
   full.names = TRUE
 ) %>%
   map_df(~ read_csv(.x, show_col_types = FALSE)) %>%
